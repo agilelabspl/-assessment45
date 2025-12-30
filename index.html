@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eliminacja Marnotrawstwa - samoocena Twojego zespołu</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --light-gray: #f8f9fa;
+            --dark-gray: #343a40;
+            --border-color: #dee2e6;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --border-radius: 8px;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+        }
+
+        body {
+            font-family: var(--font-family);
+            line-height: 1.6;
+            background-color: #fff;
+            color: var(--dark-gray);
+            margin: 0;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+        }
+
+        header {
+            text-align: center;
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        header p {
+            color: var(--secondary-color);
+            font-size: 1rem;
+        }
+
+        .progress-stepper {
+            display: flex;
+            justify-content: space-between;
+            margin: 2rem 0;
+            list-style: none;
+            padding: 0;
+        }
+
+        .step {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: var(--border-color);
+            transition: background-color 0.3s ease;
+            position: relative;
+        }
+        .step.active {
+            background-color: var(--primary-color);
+        }
+
+        .assessment-section {
+            display: none;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            animation: fadeIn 0.5s;
+        }
+
+        .assessment-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .assessment-section h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .question {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border: 2px solid transparent;
+            border-radius: var(--border-radius);
+            transition: border-color 0.3s;
+        }
+
+        .question.question-error {
+            border-color: var(--danger-color);
+        }
+
+
+        .question p {
+            font-size: 1rem;
+            margin: 0 0 0.75rem 0;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .options label {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            background-color: #fff;
+        }
+
+        .options input[type="radio"] {
+            display: none;
+        }
+
+        .options input[type="radio"]:checked + label {
+            border-color: var(--primary-color);
+            transform: scale(1.02);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        
+        .options input[type="radio"]:not(:checked) + label {
+            opacity: 0.8;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        .nav-button {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .nav-button:hover {
+            background-color: #0056b3;
+        }
+        
+        .nav-button.secondary {
+            background-color: var(--secondary-color);
+        }
+        .nav-button.secondary:hover {
+            background-color: #5a6268;
+        }
+        .nav-button:disabled {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+        }
+
+        .summary {
+            display: none;
+            margin-top: 2rem;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            animation: fadeIn 0.5s;
+        }
+        
+        .summary.active {
+            display: block;
+        }
+        .summary .archetype {
+            text-align: center;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+        }
+        .summary .archetype h2 {
+            font-size: 1.8rem;
+            margin-top: 0;
+        }
+        .archetype.leader { background-color: #e4f8e9; border: 1px solid var(--success-color); }
+        .archetype.optimizer { background-color: #fff8e1; border: 1px solid var(--warning-color); }
+        .archetype.firefighter { background-color: #fbe9e7; border: 1px solid var(--danger-color); }
+
+        .pillars-analysis h3 {
+            font-size: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .pillar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background-color: var(--light-gray);
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+        }
+        .pillar-name { font-weight: 600; }
+        .pillar-rating {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            min-width: 40px;
+            text-align: right;
+        }
+
+        .action-items {
+            margin-top: 2.5rem;
+        }
+        .action-items h3 {
+             font-size: 1.5rem;
+        }
+        .action-items h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-top: 1.5rem;
+        }
+        .action-items ul {
+            list-style: none;
+            padding: 0;
+        }
+         .action-items li {
+            padding: 0.75rem;
+            border-left: 4px solid var(--primary-color);
+            background-color: #e9f7ff;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+        }
+        .no-issues {
+             text-align: center;
+             padding: 2rem;
+             color: var(--secondary-color);
+        }
+        
+        .summary-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 768px) {
+            .options { flex-direction: column; }
+            .summary-actions { flex-direction: column; }
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                display: block;
+            }
+            header, .progress-stepper, .navigation, .summary-actions {
+                display: none;
+            }
+            .container, .summary, .assessment-section {
+                border: none;
+                padding: 0;
+                margin: 0;
+                box-shadow: none;
+            }
+            .summary {
+                display: block !important;
+            }
+            .archetype {
+                -webkit-print-color-adjust: exact;
+                color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Eliminacja Marnotrawstwa - samoocena Twojego zespołu</h1>
+            <p>Przejdź przez kolejne kroki, aby ocenić procesy w Twoim zespole.</p>
+        </header>
+
+        <ul class="progress-stepper" id="progress-stepper"></ul>
+
+        <main id="assessment-form"></main>
+        
+        <section class="summary" id="summary-section">
+            <div id="summary-content"></div>
+            <div class="summary-actions">
+                <button id="print-btn" class="nav-button">Drukuj / Zapisz PDF</button>
+                <button id="restart-btn" class="nav-button secondary">Wypełnij ponownie</button>
+            </div>
+        </section>
+
+        <div class="navigation" id="navigation-buttons">
+            <button id="prev-btn" class="nav-button secondary">Wstecz</button>
+            <button id="next-btn" class="nav-button">Dalej</button>
+        </div>
+
+    </div>
+
+    <script>
+        const pillarInterpretations = {
+            "1) Rozwój ludzi i procesów": "Niska ocena w tym filarze sugeruje, że zespół może nie czuć się upoważniony do wprowadzania zmian, a liderzy mogą być postrzegani jako delegujący problemy zamiast je rozwiązywać. Kluczowe jest budowanie kultury współwłasności i proaktywnego wsparcia.",
+            "2) Eliminacja marnotrawstwa": "Problemy w tym obszarze oznaczają, że zespół traci cenną energię na zadania, które można zautomatyzować lub uprościć. Może to prowadzić do frustracji, opóźnień i 'ukrytej pracy', która nie jest widoczna w backlogu.",
+            "3) Optymalizacja kosztów": "Niska ocena wskazuje na brak świadomości kosztowej w zespole. Nieużywane zasoby, nadmiarowy backlog czy brak optymalizacji mogą generować niepotrzebne wydatki. Warto wprowadzić kulturę mądrego gospodarowania zasobami.",
+            "4) Wspieranie kreatywności": "Niska ocena w tym filarze może sygnalizować brak bezpieczeństwa psychologicznego i czasu na eksperymenty. Zespół może bać się podejmowania ryzyka, co dusi innowacyjność i prowadzi do ukrywania realnych problemów.",
+            "5) Funkcjonowanie organizacji": "Problemy w tym obszarze wskazują, że proces wprowadzania zmian może być chaotyczny lub reaktywny. Brak jasnej strategii i metryk dla usprawnień sprawia, że trudno jest mierzyć postępy i podejmować świadome decyzje.",
+            "6) Wzmacnianie zespołu": "Niska ocena sugeruje problemy z komunikacją i przepływem wiedzy między członkami zespołu, a także między zespołami. Może to prowadzić do powstawania 'silosów wiedzy' i obniżać zdolność organizacji do adaptacji."
+        };
+        
+        const questionsData = [
+            {
+                title: "1) Rozwój ludzi i procesów",
+                questions: [
+                    { text: "Czy stawiamy zespołowi ambitne cele (np. 10-krotne skrócenie czasu testów), by wymusić kreatywną eliminację marnotrawstwa?", insight: "Porozmawiajcie o jednym ambitnym celu (np. 'skrócić czas CI o 50%'), który pobudzi was do kreatywnego myślenia o procesach." },
+                    { text: "Czy liderzy aktywnie usuwają przeszkody i angażują się w rozwiązywanie problemów zespołu, zamiast tylko delegować zadania?", insight: "Lider powinien zapytać zespół: 'Jaka jest jedna przeszkoda, którą mogę wam dziś usunąć?'." },
+                    { text: "Czy standardy (np. Definition of Done, procedury obsługi incydentów, checklisty CI/CD) są tworzone i upraszczane przez zespół?", insight: "Wybierzcie jeden standard (np. DoD) i na retro zadajcie pytanie: 'Jak możemy go uprościć, aby był bardziej użyteczny?'." },
+                    { text: "Gdy zdarzy się krytyczny błąd, czy każda zaangażowana osoba sprawdza źródło problemu (logi, metryki, system) przed wydaniem opinii?", insight: "Wprowadźcie zasadę 'no blame' i podczas analizy incydentu skupcie się na danych z systemów, a nie na opiniach." },
+                    { text: "Czy celem liderów jest, by członkowie zespołu rozwinęli się na tyle, by ich 'przerosnąć' (przez mentoring, rotacje w rolach, rozwój kompetencji)?", insight: "Stwórzcie prostą matrycę kompetencji i zidentyfikujcie jedną umiejętność, którą członek zespołu chce rozwinąć w kolejnym kwartale." },
+                ]
+            },
+            {
+                title: "2) Eliminacja marnotrawstwa",
+                questions: [
+                    { text: "Czy ktokolwiek w zespole traci czas na szukanie informacji: kto jest właścicielem zadania, jaki jest jego status, gdzie znaleźć hasło lub definicję API?", insight: "Zidentyfikujcie jedną informację, której najczęściej szukacie, i stwórzcie dla niej jedno, łatwo dostępne źródło prawdy (np. w Wiki).", isInverted: true },
+                    { text: "Czy automatyzujemy wszystkie powtarzalne zadania, które nie wymagają ludzkiej oceny (np. provisionowanie środowisk, testy, wdrożenia)?", insight: "Wypiszcie 3 najbardziej irytujące, manualne zadania i wybierzcie jedno do zautomatyzowania w następnym sprincie." },
+                    { text: "Czy wizualizacje kluczowych wskaźników (np. status wdrożenia, SLA/SLO, macierz kompetencji) są łatwo dostępne dla zespołu?", insight: "Wybierzcie jeden kluczowy wskaźnik (np. procent udanych wdrożeń) i umieśćcie go na widocznym dla wszystkich dashboardzie lub kanale Slack." },
+                    { text: "Czy diagnozujemy przyczyny problemów, takie jak przeciążenie zespołu (za dużo zadań w toku) lub nierównomierne tempo pracy (np. duże wdrożenie raz na miesiąc)?", insight: "Przeanalizujcie wasz wykres CFD (Cumulative Flow Diagram). Czy widzicie rosnące pasma 'w pracy'? To znak, że warto wprowadzić limity WIP." },
+                    { text: "Czy nasza dokumentacja jest pisana z myślą o konkretnym odbiorcy i celu, czy też jest tworzona 'dla zasady' i rzadko używana?", insight: "Przy następnym tworzeniu dokumentacji zadajcie pytanie: 'Kto to przeczyta i jaką decyzję dzięki temu podejmie?'. Jeśli nie ma odpowiedzi, nie piszcie." }
+                ]
+            },
+            {
+                title: "3) Optymalizacja kosztów",
+                questions: [
+                    { text: "Czy codziennie wprowadzamy małe usprawnienia w celu redukcji kosztów (np. optymalizacja zapytań, używanie tańszych zasobów chmurowych, usuwanie nieużywanych serwisów)?", insight: "Wprowadźcie 15-minutową sesję 'polowania na koszty' raz w tygodniu, aby znaleźć i usunąć jedną nieużywaną instancję lub zoptymalizować jedno zapytanie." },
+                    { text: "Czy traktujemy nadmiar jako koszt: ogromny backlog, długo wiszące feature flagi, nieużywane środowiska testowe?", insight: "Przejrzyjcie backlog i feature flagi. Usuńcie jedną rzecz starszą niż 6 miesięcy, która nie jest już istotna." },
+                    { text: "Czy współpracujemy z dostawcami i partnerami w celu ciągłego doskonalenia, aby obniżać ich (a w efekcie nasze) koszty?", insight: "Zaproście kluczowego dostawcę na wspólne retro po następnym incydencie, aby razem znaleźć usprawnienia." },
+                    { text: "Czy analizujemy skrajne wartości metryk (np. 95. percentyl czasu odpowiedzi, najwolniejsze testy), aby znaleźć prawdziwe źródła kosztów, zamiast polegać na średnich?", insight: "Zamiast patrzeć na średni czas testów, znajdźcie 3 najwolniejsze testy i spróbujcie je zoptymalizować." },
+                    { text: "Czy jakość jest wbudowana w proces (np. przez automatyczne testy przed commitem, bramki jakości), zamiast być weryfikowana dopiero na końcu?", insight: "Dodajcie jeden prosty test (np. linter) jako pre-commit hook, aby zapobiegać prostym błędom zanim trafią do repozytorium." }
+                ]
+            },
+            {
+                title: "4) Wspieranie kreatywności",
+                questions: [
+                    { text: "Czy w obliczu trudnych problemów lider zachęca do wspólnego szukania rozwiązań z nastawieniem 'jak możemy to zrobić?', zamiast 'to się nie da'?", insight: "Przy następnym trudnym problemie, zróbcie 10-minutową burzę mózgów na temat 'szalonych pomysłów', które mogłyby go rozwiązać." },
+                    { text: "Czy dążymy do eliminacji defektów poprzez analizę i usuwanie ich przyczyn źródłowych, zamiast tylko naprawiać objawy?", insight: "Przy następnym błędzie, zastosujcie technikę '5 Why', aby dojść do prawdziwej przyczyny źródłowej, a nie tylko nałożyć 'patcha'." },
+                    { text: "Czy członkowie zespołu są zachęcani do proponowania własnych rozwiązań i mają czas na eksperymentowanie?", insight: "Wydzielcie 2 godziny w sprincie na 'czas na eksperymenty', podczas którego każdy może pracować nad własnym pomysłem na usprawnienie." },
+                    { text: "Czy po wystąpieniu błędu skupiamy się na znalezieniu przyczyny w procesie, a nie na szukaniu winnego, tworząc atmosferę bezpieczeństwa do zgłaszania problemów?", insight: "Stwórzcie anonimową skrzynkę (lub kanał Slack) do zgłaszania 'głupich błędów' i problemów, aby zachęcić do otwartości." },
+                    { text: "Czy jeśli usprawnienie przyniesie chwilowe pogorszenie, szukamy kolejnej iteracji poprawy, zamiast natychmiast wracać do starego procesu?", insight: "Zgódźcie się jako zespół, że przy wdrażaniu zmian dajecie sobie np. 3 dni na adaptację, zanim podejmiecie decyzję o powrocie." }
+                ]
+            },
+             {
+                title: "5) Funkcjonowanie organizacji",
+                questions: [
+                    { text: "Czy inicjujemy zmiany i reformy wtedy, gdy wszystko działa dobrze (np. skracamy cykl wdrożeń, gdy wskaźniki są stabilne), a nie tylko w kryzysie?", insight: "Zidentyfikujcie jeden proces, który 'działa dobrze' i zastanówcie się na retro, jak można by go ulepszyć o 10%." },
+                    { text: "Czy porównujemy nasze wyniki do najlepszych na rynku (niezależnie od branży) i znamy nasze luki w kluczowych metrykach?", insight: "Znajdźcie jedną firmę (nawet spoza branży), która jest znana z doskonałości w jednym obszarze (np. szybkość dostarczania) i przeanalizujcie, co robią inaczej." },
+                    { text: "Czy wprowadzamy zmiany krok po kroku, z jasną sekwencją działań, zamiast stosować podejście 'big bang'?", insight: "Przy następnej dużej zmianie, rozpiszcie ją na małe, niezależne kroki, które można wdrażać stopniowo." },
+                    { text: "Czy przed rozpoczęciem prac nad nowym celem analizujemy różne opcje i ryzyka, a po podjęciu decyzji działamy z pełnym zaangażowaniem?", insight: "Wprowadźcie prostą check-listę 'analizy ryzyka' dla każdej nowej epiki, aby upewnić się, że rozważyliście alternatywy." },
+                    { text: "Czy kontynuujemy proces usprawnień nawet po osiągnięciu pierwszych sukcesów, pamiętając, że celem jest dostarczanie wartości klientom?", insight: "Po udanym usprawnieniu, zadajcie sobie pytanie: 'Jak to, co zrobiliśmy, wpłynęło na naszych klientów i co możemy zrobić dalej?'." }
+                ]
+            },
+            {
+                title: "6) Wzmacnianie zespołu",
+                questions: [
+                    { text: "Czy otwarcie dyskutujemy i cenimy odmienne opinie przed podjęciem decyzji, a po jej podjęciu wszyscy wspieramy obrany kierunek?", insight: "Przed podjęciem następnej ważnej decyzji, poproście jedną osobę, aby świadomie przyjęła rolę 'adwokata diabła' i zakwestionowała pomysł." },
+                    { text: "Czy dzielimy się wdrożonymi usprawnieniami i wiedzą pomiędzy różnymi zespołami i produktami?", insight: "Zorganizujcie krótkie, 15-minutowe demo raz w miesiącu, na którym jeden zespół pokazuje reszcie firmy jedno usprawnienie, które wdrożył." },
+                    { text: "Czy wspieramy budowanie relacji nie tylko wewnątrz zespołu, ale też pomiędzy działami (np. przez gildie, chaptery), aby poszerzać zrozumienie w całej firmie?", insight: "Zaproście na wasze następne demo lub retro kogoś z innego działu (np. marketingu, sprzedaży), aby zobaczył, jak pracujecie." },
+                    { text: "Czy problemy są natychmiast widoczne dla wszystkich (np. przez automatyczne zatrzymanie wdrożenia po błędzie), a każdy może zaproponować rozwiązanie?", insight: "Ustawcie alert na głównym kanale Slack, który informuje o każdym nieudanym buildzie na głównej gałęzi, aby problem był widoczny dla wszystkich." },
+                    { text: "Czy inwestujemy w rozwój wszystkich członków zespołu, rotujemy zadania, aby unikać 'gwiazd' i 'silosów wiedzy', a osoby z trudnościami wspieramy szkoleniami?", insight: "Wprowadźcie 'parowanie' przy zadaniach z obszaru, w którym tylko jedna osoba jest ekspertem, aby dzielić się wiedzą." },
+                    { text: "Czy w zespole panuje zasada: 'jeśli masz czas narzekać, masz też czas zaproponować rozwiązanie'?", insight: "Wprowadźcie na retro zasadę, że każda zgłoszona 'bolączka' musi mieć przynajmniej jedną propozycję rozwiązania." }
+                ]
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const formContainer = document.getElementById('assessment-form');
+            const stepper = document.getElementById('progress-stepper');
+            const summarySection = document.getElementById('summary-section');
+            const summaryContent = document.getElementById('summary-content');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const navButtons = document.getElementById('navigation-buttons');
+            const printBtn = document.getElementById('print-btn');
+            const restartBtn = document.getElementById('restart-btn');
+
+            let currentSection = 0;
+            let userAnswers = {};
+
+            const validateCurrentSection = () => {
+                const currentQuestions = questionsData[currentSection].questions;
+                let allAnswered = true;
+                currentQuestions.forEach((_, questionIndex) => {
+                    const key = `q_${currentSection}_${questionIndex}`;
+                    const questionDiv = document.querySelector(`input[name="${key}"]`).closest('.question');
+                    if (!userAnswers.hasOwnProperty(key)) {
+                        allAnswered = false;
+                        questionDiv.classList.add('question-error');
+                    } else {
+                        questionDiv.classList.remove('question-error');
+                    }
+                });
+                return allAnswered;
+            };
+
+            const render = () => {
+                formContainer.style.display = 'block';
+                stepper.style.display = 'flex';
+                navButtons.style.display = 'flex';
+                summarySection.classList.remove('active');
+
+                formContainer.innerHTML = '';
+                stepper.innerHTML = '';
+                
+                questionsData.forEach((_, index) => {
+                    const step = document.createElement('li');
+                    step.className = 'step';
+                    if (index <= currentSection) {
+                        step.classList.add('active');
+                    }
+                    stepper.appendChild(step);
+                });
+
+                const section = questionsData[currentSection];
+                const sectionEl = document.createElement('section');
+                sectionEl.className = 'assessment-section active';
+                sectionEl.id = `section-${currentSection}`;
+
+                const titleEl = document.createElement('h2');
+                titleEl.textContent = section.title;
+                sectionEl.appendChild(titleEl);
+
+                section.questions.forEach((question, questionIndex) => {
+                    const questionWrapper = document.createElement('div');
+                    questionWrapper.className = 'question';
+                    
+                    const questionText = document.createElement('p');
+                    questionText.textContent = question.text;
+                    questionWrapper.appendChild(questionText);
+
+                    const optionsWrapper = document.createElement('div');
+                    optionsWrapper.className = 'options';
+                    const uniqueName = `q_${currentSection}_${questionIndex}`;
+
+                    ['yes', 'partial', 'no'].forEach(option => {
+                        const optionId = `${uniqueName}_${option}`;
+                        const radio = document.createElement('input');
+                        radio.type = 'radio'; radio.id = optionId; radio.name = uniqueName; radio.value = option;
+                        if (userAnswers[uniqueName] === option) { radio.checked = true; }
+
+                        const label = document.createElement('label');
+                        label.htmlFor = optionId;
+                        label.textContent = option === 'yes' ? 'Tak' : option === 'partial' ? 'Częściowo' : 'Nie';
+                        
+                        optionsWrapper.appendChild(radio);
+                        optionsWrapper.appendChild(label);
+
+                        radio.addEventListener('change', (event) => {
+                            userAnswers[uniqueName] = event.target.value;
+                            questionWrapper.classList.remove('question-error');
+                        });
+                    });
+                    
+                    questionWrapper.appendChild(optionsWrapper);
+                    sectionEl.appendChild(questionWrapper);
+                });
+                formContainer.appendChild(sectionEl);
+                updateNavigation();
+            };
+
+            const updateNavigation = () => {
+                stepper.childNodes.forEach((step, index) => {
+                    step.classList.toggle('active', index <= currentSection);
+                });
+                prevBtn.disabled = currentSection === 0;
+                nextBtn.textContent = (currentSection === questionsData.length - 1) ? 'Zobacz podsumowanie' : 'Dalej';
+            };
+            
+            const generateSummary = () => {
+                let totalScore = 0;
+                let maxTotalScore = 0;
+
+                const pillarAnalyses = questionsData.map((section, sectionIndex) => {
+                    let pillarScore = 0;
+                    const maxPillarScore = section.questions.length * 2;
+                    
+                    section.questions.forEach((question, questionIndex) => {
+                        const key = `q_${sectionIndex}_${questionIndex}`;
+                        const answer = userAnswers[key] || 'no';
+                        let score = 0;
+                        if (answer === 'yes') score = 2;
+                        if (answer === 'partial') score = 1;
+
+                        if (question.isInverted) {
+                            score = 2 - score;
+                        }
+                        pillarScore += score;
+                    });
+                    
+                    totalScore += pillarScore;
+                    maxTotalScore += maxPillarScore;
+                    
+                    const rating = `${pillarScore}/${maxPillarScore}`;
+                    const scorePercent = pillarScore / maxPillarScore;
+                    return { index: sectionIndex, title: section.title, rating: rating, score: scorePercent };
+                });
+
+                const overallPercentage = (totalScore / maxTotalScore) * 100;
+                let archetype, archetypeClass, archetypeDesc;
+
+                if (overallPercentage >= 75) {
+                    archetype = 'Lider Ciągłego Doskonalenia';
+                    archetypeClass = 'leader';
+                    archetypeDesc = 'Wasze procesy są dojrzałe, a zespół proaktywnie dąży do usprawnień. Gratulacje!';
+                } else if (overallPercentage >= 40) {
+                    archetype = 'Reaktywny Optymalizator';
+                    archetypeClass = 'optimizer';
+                    archetypeDesc = 'Macie solidne podstawy, ale działacie głównie w odpowiedzi na problemy. Czas wprowadzić systematyczne usprawnienia.';
+                } else {
+                    archetype = 'Strażak w Ciągłej Walce';
+                    archetypeClass = 'firefighter';
+                    archetypeDesc = 'Wasz zespół jest w trybie przetrwania, gasząc pożary. Konieczne są fundamentalne zmiany w procesach.';
+                }
+
+                let summaryHTML = `<div class="archetype ${archetypeClass}"><h2>Twój archetyp: ${archetype}</h2><p>${archetypeDesc}</p></div>`;
+                summaryHTML += '<div class="pillars-analysis"><h3>Analiza kluczowych filarów (punkty):</h3>';
+
+                pillarAnalyses.forEach(p => {
+                    summaryHTML += `<div class="pillar"><span class="pillar-name">${p.title}</span><span class="pillar-rating">${p.rating}</span></div>`;
+                });
+                summaryHTML += '</div>';
+
+                const lowRatedPillars = pillarAnalyses.filter(p => p.score < 0.8).sort((a, b) => a.score - b.score);
+
+                if (lowRatedPillars.length > 0) {
+                    summaryHTML += '<div class="action-items"><h3>Rekomendowane działania:</h3><p>Skupcie się na poniższych obszarach, aby uzyskać największy wpływ na poprawę waszych procesów.</p>';
+                    lowRatedPillars.slice(0, 3).forEach(pillar => {
+                        summaryHTML += `<h4>${pillar.title} (Wynik: ${pillar.rating})</h4><p>${pillarInterpretations[pillar.title]}</p><ul>`;
+                        questionsData[pillar.index].questions.forEach((q, qIndex) => {
+                             const answer = userAnswers[`q_${pillar.index}_${qIndex}`] || 'no';
+                             let isProblem = (q.isInverted && (answer === 'yes' || answer === 'partial')) || (!q.isInverted && (answer === 'no' || answer === 'partial'));
+                             if (isProblem) {
+                                 summaryHTML += `<li>${q.insight}</li>`;
+                             }
+                        });
+                        summaryHTML += '</ul>';
+                    });
+                    summaryHTML += '</div>';
+                } else {
+                    summaryHTML += '<div class="no-issues"><h3>Gratulacje!</h3><p>Wszystkie obszary oceniono wysoko. Pamiętajcie o regularnym powtarzaniu oceny, aby utrzymać ten wysoki standard i proaktywnie szukać dalszych usprawnień.</p></div>';
+                }
+
+                summaryContent.innerHTML = summaryHTML;
+                formContainer.style.display = 'none';
+                stepper.style.display = 'none';
+                navButtons.style.display = 'none';
+                summarySection.classList.add('active');
+            };
+
+            prevBtn.addEventListener('click', () => {
+                if (currentSection > 0) {
+                    currentSection--;
+                    render();
+                }
+            });
+
+            nextBtn.addEventListener('click', () => {
+                if (!validateCurrentSection()) {
+                     alert('Proszę odpowiedzieć na wszystkie pytania przed przejściem dalej.');
+                     return;
+                }
+                 if (currentSection < questionsData.length - 1) {
+                    currentSection++;
+                    render();
+                } else {
+                    generateSummary();
+                }
+            });
+
+            printBtn.addEventListener('click', () => {
+                window.print();
+            });
+
+            restartBtn.addEventListener('click', () => {
+                userAnswers = {};
+                currentSection = 0;
+                render();
+            });
+
+            render();
+        });
+    </script>
+</body>
+</html>
